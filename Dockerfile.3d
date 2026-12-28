@@ -48,3 +48,5 @@ RUN mkdir -p /comfyui/models/diffusion_models /comfyui/models/vae /comfyui/model
     wget -q -O /comfyui/models/geometry_estimation/moge_2_vitl_normal_fp16.safetensors \
       "https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors" && \
     ls -lh /comfyui/models/diffusion_models /comfyui/models/vae /comfyui/models/clip_vision /comfyui/models/background_removal /comfyui/models/geometry_estimation && df -h /
+
+COPY custom_nodes/wanqing_glb /comfyui/custom_nodes/wanqing_glb
