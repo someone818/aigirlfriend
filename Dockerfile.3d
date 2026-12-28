@@ -23,9 +23,12 @@ old='''        for node_id, node_output in outputs.items():
             if "images" in node_output:'''
 new='''        for node_id, node_output in outputs.items():
             # patched: also return 3d/file outputs (GLB) like images
+            errors.append(f"DEBUG node {node_id} keys {list(node_output.keys())} vals {str(node_output)[:500]}")
             for _k in list(node_output.keys()):
-                if _k != "images" and isinstance(node_output[_k], list) and node_output[_k] and isinstance(node_output[_k][0], dict) and "filename" in node_output[_k][0]:
-                    node_output.setdefault("images", []).extend(node_output[_k])
+                if _k != "images" and isinstance(node_output[_k], (list, tuple)):
+                    for _it in node_output[_k]:
+                        if isinstance(_it, dict) and "filename" in _it:
+                            node_output.setdefault("images", []).append(_it)
             if "images" in node_output:'''
 assert old in s, "patch anchor not found"
 target.write_text(s.replace(old,new))
