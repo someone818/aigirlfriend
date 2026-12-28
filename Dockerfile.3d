@@ -1,0 +1,47 @@
+FROM runpod/worker-comfyui:5.10.0-base
+# Pixal3D image-to-3D (ComfyUI native, template 3d_pixal3d_trellis2).
+# Bake Pixal3D branch only (skip TRELLIS.2 UNet, workflow pruned client-side).
+RUN cd /comfyui && git fetch --depth 1 origin tag v0.49.0 && git checkout -f v0.49.0 && \
+    pip install -q -r requirements.txt && \
+    grep -rl Pixal3DConditioning /comfyui/comfy_extras | head -3 && \
+    grep -rl Save3DAdvanced /comfyui/comfy_extras | head -3
+# Patch worker handler: return non-image file outputs (GLB from Save3DAdvanced)
+# as base64 in output.images, same as images. Default handler only reads
+# node_output["images"] and warns on other keys.
+RUN python3 - <<'PYEOF'
+import pathlib, re
+cands=[pathlib.Path(p) for p in ["/handler.py","/src/handler.py","/comfyui/handler.py"]]
+cands+=list(pathlib.Path("/").glob("*/handler.py"))
+target=None
+for c in cands:
+    if c.exists() and "worker-comfyui" in c.read_text(errors="ignore"):
+        target=c; break
+print("handler:", target)
+assert target, "handler.py not found"
+s=target.read_text()
+old='''        for node_id, node_output in outputs.items():
+            if "images" in node_output:'''
+new='''        for node_id, node_output in outputs.items():
+            # patched: also return 3d/file outputs (GLB) like images
+            for _k in list(node_output.keys()):
+                if _k != "images" and isinstance(node_output[_k], list) and node_output[_k] and isinstance(node_output[_k][0], dict) and "filename" in node_output[_k][0]:
+                    node_output.setdefault("images", []).extend(node_output[_k])
+            if "images" in node_output:'''
+assert old in s, "patch anchor not found"
+target.write_text(s.replace(old,new))
+print("handler patched OK")
+PYEOF
+RUN mkdir -p /comfyui/models/diffusion_models /comfyui/models/vae /comfyui/models/clip_vision /comfyui/models/background_removal /comfyui/models/geometry_estimation && \
+    wget -q -O /comfyui/models/diffusion_models/pixal3d_int8_convrot.safetensors \
+      "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_int8_convrot.safetensors" && \
+    wget -q -O /comfyui/models/vae/trellis_2_shape_vae_bf16.safetensors \
+      "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors" && \
+    wget -q -O /comfyui/models/vae/trellis_2_texture_vae_bf16.safetensors \
+      "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors" && \
+    wget -q -O /comfyui/models/clip_vision/dino_v3_L_naf_fp32.safetensors \
+      "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors" && \
+    wget -q -O /comfyui/models/background_removal/birefnet.safetensors \
+      "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors" && \
+    wget -q -O /comfyui/models/geometry_estimation/moge_2_vitl_normal_fp16.safetensors \
+      "https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors" && \
+    ls -lh /comfyui/models/diffusion_models /comfyui/models/vae /comfyui/models/clip_vision /comfyui/models/background_removal /comfyui/models/geometry_estimation && df -h /
