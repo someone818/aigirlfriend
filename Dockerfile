@@ -29,7 +29,7 @@ RUN git clone -q --depth 1 --branch v2.2.0 https://github.com/thu-ml/SageAttenti
     TORCH_CUDA_ARCH_LIST=12.0 MAX_JOBS=3 pip wheel -q --no-cache-dir --no-build-isolation -w /wheels . && \
     ls -lh /wheels
 
-FROM ghcr.io/someone818/wanqing-comfyui@sha256:5af2af3d0bbf05e7fd1b045133f065559b5e7e154e58cf31c354a6202dab01ec
+FROM ghcr.io/someone818/aigirlfriend-comfyui@sha256:5af2af3d0bbf05e7fd1b045133f065559b5e7e154e58cf31c354a6202dab01ec
 # Triton JIT-compiles a launcher at runtime on the SageAttention path and
 # needs a C compiler + Python headers; the base worker image has neither.
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
