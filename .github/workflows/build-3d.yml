@@ -33,4 +33,4 @@ jobs:
           push: true
           provenance: false
           sbom: false
-          tags: ghcr.io/someone818/wanqing-3d:latest
+          tags: ghcr.io/someone818/aigirlfriend-3d:latest
