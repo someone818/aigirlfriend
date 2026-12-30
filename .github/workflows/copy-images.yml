@@ -1,0 +1,28 @@
+name: copy-images-to-aigirlfriend
+on:
+  workflow_dispatch:
+permissions:
+  packages: write
+  contents: read
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Copy images preserving digests
+        run: |
+          set -eux
+          copy() {
+            docker buildx imagetools create -t "ghcr.io/someone818/$2:latest" "ghcr.io/someone818/$1@$3"
+            docker buildx imagetools inspect "ghcr.io/someone818/$2:latest" | head -5
+          }
+          copy wanqing-comfyui aigirlfriend-comfyui sha256:a044c6796c4fb1735331f1edf317fb3c26753d107c5c23cc5ff270aa23761c18
+          copy wanqing-lustify aigirlfriend-lustify sha256:a51ed1b4b0161a2622720e7c1c22f23016aa51e83366746ee6a69b2acf7eba99
+          copy wanqing-wan aigirlfriend-wan sha256:edd5a3d9c46d348cbb7db6bab9a7a0e0fc4c8de1b43261f8ca17ace2ffa14c30
+          copy wanqing-wan-opt aigirlfriend-wan-opt sha256:db017efc9767ceb7e3ec8a3526eb9b86eaeb108f3505094d26d064fd64ba724e
+          copy wanqing-ltx aigirlfriend-ltx sha256:745432aa48d33e1ef0857487062ab4e5932aebf95ea43e685bad8fb5e6d0406f
