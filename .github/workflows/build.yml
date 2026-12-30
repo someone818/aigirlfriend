@@ -32,4 +32,4 @@ jobs:
           push: true
           provenance: false
           sbom: false
-          tags: ghcr.io/someone818/wanqing-comfyui:latest
+          tags: ghcr.io/someone818/aigirlfriend-comfyui:latest
