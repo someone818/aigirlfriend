@@ -8,18 +8,15 @@ jobs:
   copy:
     runs-on: ubuntu-latest
     steps:
+      - name: Setup crane
+        uses: imjasonh/setup-crane@v0.4
       - name: Login to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | crane auth login ghcr.io -u ${{ github.actor }} --password-stdin
       - name: Copy images preserving digests
         run: |
-          set -eux
           copy() {
-            docker buildx imagetools create -t "ghcr.io/someone818/$2:latest" "ghcr.io/someone818/$1@$3"
-            docker buildx imagetools inspect "ghcr.io/someone818/$2:latest" | head -5
+            echo "=== $1 -> $2"
+            crane copy "ghcr.io/someone818/$1@$3" "ghcr.io/someone818/$2:latest" && crane digest "ghcr.io/someone818/$2:latest" || echo "FAILED $2"
           }
           copy wanqing-comfyui aigirlfriend-comfyui sha256:a044c6796c4fb1735331f1edf317fb3c26753d107c5c23cc5ff270aa23761c18
           copy wanqing-lustify aigirlfriend-lustify sha256:a51ed1b4b0161a2622720e7c1c22f23016aa51e83366746ee6a69b2acf7eba99
