@@ -1,0 +1,9 @@
+FROM ghcr.io/someone818/img-edit-klein@sha256:96fa6d50ace31e21d322318106129a41e358c9a279fefc392daeeb13009daf4f
+# Temporary A/B test image (2027-01-01): production img-edit-klein stack
+# plus The_Midnight_Lab NSFW UNLOCKED FLUX2_KLEIN_V2 LoRA (Civitai model
+# 2063193, version 3030169) alongside the production KLEIN-Unchained-V2,
+# so both LoRAs can run on one temp endpoint. Production image untouched.
+RUN wget -q -O /comfyui/models/loras/FLUX2_KLEIN_UNLOCKED_V2.safetensors \
+      "https://civitai.com/api/download/models/3030169" && \
+    echo "9a38cb177bdd829ebfe6953916f29ed7d9db249c967b7542d8f03050c9cf7592  /comfyui/models/loras/FLUX2_KLEIN_UNLOCKED_V2.safetensors" | sha256sum -c - && \
+    ls -lh /comfyui/models/loras
